@@ -200,7 +200,7 @@ function dungeonArt() {
 // How tall each kind of character stands, in feet, by D&D lore: boots to the top of the head (hats, helmets,
 // horns and raised weapons don't count). Dwarves stand 4–5 ft; elves and humans 5–6+ ft; our barbarian is a big one.
 // Every painted character's size comes from here, so everyone keeps the same relative scale in every scene and pose.
-const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4, skeleton: 5.75, brute: 7 };   // the brute: a hulking undead
+const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4, skeleton: 5.75, brute: 7, woman: 5.4 };   // the brute: a hulking undead
 const UNITS_PER_FOOT = 24;                      // the scene's scale at the front of the floor: a 5′9″ hero is 138 units tall
 // Each pose sheet: what kind of character it is, and how tall the standing body is in its images, in pixels
 // (boots to the top of the head, worked out from eye level: eyes sit at ~93.5% of a body's height)
@@ -212,7 +212,19 @@ const SHEETS = {
   // Every skeleton on this sheet is lunging (knees bent, legs spread), so eye level sits ~12% lower than standing:
   // the measured body (axe skeleton 521 px, brute 586 px) is divided by 0.88 to get their standing height.
   skeleton:  { kind: "skeleton",  body: 592 },
-  skeletonBrute: { kind: "brute", body: 666 }    // same sheet, but he's his own kind
+  skeletonBrute: { kind: "brute", body: 666 },   // same sheet, but he's his own kind
+  // Tavern folk. Seated figures are measured from their eye level too: a seated eye sits at ~74% of standing
+  // height (calibrated on the heroes' sitting poses), so body = (feet − eye) / 0.74. Each figure has its own entry,
+  // since the tavern sheets weren't drawn at one consistent scale.
+  barkeep:          { kind: "human", body: 830 },    // standing
+  bard:             { kind: "human", body: 1004 },
+  patronRedcap:     { kind: "human", body: 923 },
+  patronStraw:      { kind: "human", body: 931 },
+  patronGreencloak: { kind: "woman", body: 1011 },
+  patronBluedress:  { kind: "woman", body: 892 },
+  patronHood:       { kind: "human", body: 881 },
+  patronFeather:    { kind: "human", body: 1011 },
+  walkerSack:       { kind: "human", body: 775 }     // standing (mid-stride)
 };
 // Each image: its size and the box around the character, in pixels (measured from the images), and its sheet.
 // Every pose in a sheet has the same height with the feet on the bottom edge, so they all share one scale.
@@ -226,21 +238,40 @@ const PAINTED = {
   skelAxe:         { src: "assets/characters/skeleton-axe.webp",            w: 432,  h: 708,  box: [4, 4, 428, 706], sheet: "skeleton" },
   skelBow:         { src: "assets/characters/skeleton-bow.webp",            w: 475,  h: 708,  box: [4, 80, 471, 706], sheet: "skeleton" },
   skelBrute:       { src: "assets/characters/skeleton-brute.webp",          w: 635,  h: 708,  box: [4, 62, 631, 706], sheet: "skeletonBrute" },
+  // The heroes sitting (each on its hero's sheet, so they keep their heights). The dwarf's faces left.
+  elfSit:          { src: "assets/characters/elf-sit-mug.webp",             w: 346,  h: 807,  box: [4, 232, 342, 805], sheet: "elf" },
+  wizardSit:       { src: "assets/characters/wizard-sit.webp",              w: 352,  h: 833,  box: [4, 272, 348, 831], sheet: "wizard" },
+  dwarfSit:        { src: "assets/characters/dwarf-sit-mug.webp",           w: 350,  h: 700,  box: [4, 210, 346, 698], sheet: "dwarf" },
+  barbarianSit:    { src: "assets/characters/barbarian-sit-mug.webp",       w: 416,  h: 716,  box: [4, 173, 412, 714], sheet: "barbarian" },
+  // Tavern folk (the barkeep faces left; the rest face right)
+  barkeep:         { src: "assets/characters/barkeep.webp",                 w: 648,  h: 870,  box: [4, 7, 644, 868], sheet: "barkeep" },
+  bard:            { src: "assets/characters/bard.webp",                    w: 616,  h: 870,  box: [4, 4, 612, 868], sheet: "bard" },
+  patronRedcap:    { src: "assets/characters/patron-redcap.webp",           w: 405,  h: 810,  box: [4, 51, 401, 808], sheet: "patronRedcap" },
+  patronStraw:     { src: "assets/characters/patron-straw.webp",            w: 504,  h: 876,  box: [4, 39, 500, 874], sheet: "patronStraw" },
+  patronGreencloak:{ src: "assets/characters/patron-greencloak.webp",       w: 521,  h: 876,  box: [4, 11, 517, 874], sheet: "patronGreencloak" },
+  patronHood:      { src: "assets/characters/patron-hood.webp",             w: 454,  h: 810,  box: [4, 93, 450, 808], sheet: "patronHood" },
+  patronFeather:   { src: "assets/characters/patron-feather.webp",          w: 610,  h: 876,  box: [4, 4, 606, 874], sheet: "patronFeather" },
+  walkerSack:      { src: "assets/characters/walker-sack.webp",             w: 431,  h: 784,  box: [4, 4, 427, 782], sheet: "walkerSack" },   // faces left
+  // Props, sized by their real height: the tabletop is 2′6″ up (at 180 of 584 px), the bar top 3′6″ (also at 180)
+  table:           { src: "assets/characters/table-candle.webp",            w: 561,  h: 586,  box: [4, 4, 557, 584], size: 87, flame: [190, 25] },
+  bar:             { src: "assets/characters/bar-counter.webp",             w: 1127, h: 586,  box: [4, 5, 1123, 584], size: 122 },
 };
 // How big to draw an image (its full height, in scene units). scale: extra sizing for depth, e.g. 0.95 for a back row.
 // Also returns how tall the character's body is on screen (for its shadow).
 function paintedSize(who, scale = 1) {
   const p = PAINTED[who];
-  if (!p.sheet) return { size: p.size * scale, body: p.size * scale * 0.95 };
+  if (!p.sheet) return { size: p.size * scale, body: p.size * scale * 0.95 };   // props and one-off images
   const { kind, body } = SHEETS[p.sheet], tall = HEIGHT_FT[kind] * UNITS_PER_FOOT * scale;
   return { size: tall * p.h / body, body: tall };
 }
 // A painted character standing at (x, floor), with the kit's soft shadow under its feet. Returns the shadow's SVG.
 // o: scale (depth), plus figure options like face, anim and filter.
-const painted = (k, who, x, floor, { scale = 1, ...o } = {}) => {
-  const { size, body } = paintedSize(who, scale);
-  k.figure({ ...PAINTED[who], x, y: floor, size, ...o });
-  return k.shadow(x, floor + 1, body * 0.43);
+// stretch: widen an image (props only, e.g. to turn a round table into a long one).
+const painted = (k, who, x, floor, { scale = 1, stretch = 1, ...o } = {}) => {
+  const { size, body } = paintedSize(who, scale), p = PAINTED[who];
+  const box = [p.box[0] * stretch, p.box[1], p.box[2] * stretch, p.box[3]];
+  k.figure({ ...p, w: p.w * stretch, box, x, y: floor, size, ...o });
+  return k.shadow(x, floor + 1, body * 0.43 * stretch);
 };
 // Where a spot in a character's image (pixels) lands in the scene, for a character placed by painted() at (x, floor)
 const paintedPoint = (who, x, floor, [px, py], scale = 1) => {
@@ -541,11 +572,77 @@ function castleArt() {
   return k.build();
 }
 
+/* ---------- The painted tavern (test) ---------- */
+const TAVERN_DROP = 90;                         // the tavern is drawn this much lower (and the panels move down with it)
+function paintedTavernArt() {
+  const floor = 296 + TAVERN_DROP;
+  const k = sceneKit({ air: "#2a1a10", vignette: 0.5, grain: 0.05, seed: 2,
+    figureFilter: "brightness(.92) contrast(1.03) saturate(.95) sepia(.1)" });     // warm them to the firelight
+  // The painting fills the frame's width but is drawn a little shorter than its true shape (as if 1400 wide), so a
+  // taller slice of the room fits above the panels. That's a 12.5% horizontal stretch, on the room only.
+  const SX = 1600 / 1536, SY = 1400 / 1536;                         // horizontal and vertical scale of the painting
+  const BG_Y = floor - 650 * SY;                                    // image row 650 (the floor in front of the wall) at the feet
+  const at = (ix, iy) => ({ x: ix * SX, y: BG_Y + iy * SY });       // a spot in the painting, in the scene
+  // Characters scale with the painting's height: 1.45 matched it at full size, so they shrink in step.
+  // Proportions between characters still come only from the height chart.
+  const ZOOM = 1.45 * 1400 / 1600;
+  const put = (who, x, y, o = {}) => painted(k, who, x, y, { ...o, scale: (o.scale || 1) * ZOOM });
+  const back = { scale: 0.97 };                                     // farther from you: a touch smaller and higher
+  const img = (file, x, y, w, h = w * 1024 / 1536) => `<image href="assets/scenes/${file}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+
+  // The big table, widened for the whole party (tabletop still 2′6″ high)
+  const TABLE = { x: 715, stretch: 2.1 };
+  k.layer("mid", () =>
+    img("tavern.webp", 0, BG_Y, 1600, 1024 * SY) +
+    // the floor carries on below the painting: a mirrored copy of it, flipped at its bottom edge
+    `<g transform="translate(0 ${2 * (BG_Y + 1024 * SY)}) scale(1 -1)">${img("tavern.webp", 0, BG_Y, 1600, 1024 * SY)}</g>` +
+    // by the hearth: the bard plays for the room
+    put("bard", 205, floor) +
+    // a small table between the hearth and the party: a hooded traveler and a feathered regular
+    put("patronHood", 335, floor - 6, back) +
+    put("patronFeather", 478, floor - 6, { ...back, flip: true, face: -1 }) +
+    put("table", 405, floor + 2, { anim: "still" }) +
+    // the party around one long table: the two behind it first, then the two at the ends, then the table
+    put("barbarianSit", 680, floor - 12, back) +
+    put("wizardSit", 770, floor - 12, { ...back, flip: true, face: -1 }) +
+    put("elfSit", 585, floor) +
+    put("dwarfSit", 835, floor, { face: -1 }) +
+    put("table", TABLE.x, floor + 4, { stretch: TABLE.stretch, anim: "still" }) +
+    // at the bar: three regulars on stools, the barkeep serving from behind the counter
+    put("patronGreencloak", 960, floor - 8, back) +
+    put("patronStraw", 1040, floor - 4, back) +
+    put("patronRedcap", 1120, floor) +
+    put("table", 1040, floor + 10, { stretch: 1.6, anim: "still" }) +          // their table, in front of them
+    put("barkeep", 1300, floor - 22, back) +
+    put("bar", 1275, floor + 2, { anim: "still" }) +
+    // just in the door by the window, heading for the bar with his sack
+    put("walkerSack", 1470, floor + 6, { face: -1 }));
+
+  // Firelight from the hearth, and the candle on the party's table
+  const hearth = at(225, 555);
+  k.light({ kind: "fire", x: hearth.x, y: hearth.y, layer: "mid", ground: floor, radius: 230, strength: 0.4 });
+  const t = PAINTED.table, ts = paintedSize("table", ZOOM).size / t.h;
+  k.light({ kind: "lamp", x: TABLE.x + (t.flame[0] - (t.box[0] + t.box[2]) / 2) * ts * TABLE.stretch, y: floor + 4 - (t.box[3] - t.flame[1]) * ts,
+    layer: "mid", radius: 35, strength: 0.14 });                  // small, so it doesn't wash out the barbarian behind it
+
+  // Foreground: the frame's left and right halves, smaller, tucked into the bottom corners
+  const FW = 1100, FH = FW * 1024 / 1536, FY = 440 + TAVERN_DROP * 1.6 - FH;   // moves down a bit more than the scene, so the crates sit lower in the corners          // low enough that only the barrels and crates show
+  k.defs(`<clipPath id="tavL"><rect x="0" y="-100" width="${FW / 2}" height="1200"/></clipPath><clipPath id="tavR"><rect x="${1600 - FW / 2}" y="-100" width="${FW / 2}" height="1200"/></clipPath>`);
+  k.layer("foreground", () =>
+    `<g clip-path="url(#tavL)">${img("tavern-front.webp", 0, FY, FW)}</g>` +
+    `<g clip-path="url(#tavR)">${img("tavern-front.webp", 1600 - FW, FY, FW)}</g>`);
+
+  k.particles({ kind: "embers", layer: "near", x0: hearth.x - 40, x1: hearth.x + 40, y0: hearth.y - 50, y1: hearth.y + 10, count: 12 })
+   .particles({ kind: "dust", layer: "near", x0: 200, x1: 1400, y0: TAVERN_DROP, y1: floor - 16, count: 26, color: "#ffd9a0" });
+  return k.build();
+}
+
 /* ---------- The catalog ---------- */
 const SCENES = [
   { id: "tavern", name: "Tavern", blurb: "Mugs up by the fire", art: tavernArt },
   { id: "dungeon", name: "Dungeon", blurb: "The dead don't stay down", art: dungeonArt },
   { id: "dungeon-painted", name: "Cave Dungeon (Painted)", blurb: "Test: painted art, rubble and rock", art: () => paintedDungeonArt("dungeon-front.webp"), thumb: "assets/scenes/dungeon.webp" },
+  { id: "tavern-painted", name: "Tavern (Painted)", blurb: "Test: painted art", art: paintedTavernArt, thumb: "assets/scenes/tavern.webp", drop: TAVERN_DROP },
   { id: "dungeon-mossy", name: "Mossy Dungeon (Painted)", blurb: "Test: painted art, mossy arches", art: () => paintedDungeonArt("dungeon-front-arch.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "cave", name: "Dragon's Cave", blurb: "Something stirs in the mountain", art: caveArt },
   { id: "town", name: "Town Square", blurb: "Market day", art: townArt },
@@ -565,6 +662,7 @@ function applyScene(id) {
   $("sceneArt").innerHTML = artHtml(sceneArt(s));
   kitMount($("sceneArt"));                             // mouse parallax, for kit-built scenes
   document.documentElement.dataset.scene = s.id;
+  document.documentElement.style.setProperty("--scene-drop", s.drop || 0);   // panels move down with a lowered scene
   settings.scene = s.id; save();
   document.querySelectorAll(".scene-card").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === s.id));
 }

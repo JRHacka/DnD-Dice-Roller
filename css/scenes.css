@@ -13,7 +13,8 @@ header, main { position: relative; z-index: 1; }
 /* Start the panels just below the characters' feet, so the action is in view when the page opens.
    The art's ground line sits 340 units down a 940-unit-tall picture that covers the window,
    so on screen it's at whichever is bigger: 340/1600 of the width or 340/940 of the height. */
-main { margin-top: max(0px, calc(max(21.25vw, 36.2vh) - 84px)); }
+main { margin-top: max(0px, calc(max(21.25vw, 36.2vh) - 84px + var(--scene-drop, 0) * max((100vw + 64px) / 1600, (100vh + 64px) / 940))); }
+/* --scene-drop (art units, set per scene by js/scenes.js): a scene drawn lower pushes the panels down by the same amount */
 .headright { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .scene-btn { background: rgba(23, 17, 12, .8); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: .85rem; color: var(--parch); }
 .scene-btn:hover { border-color: var(--brass); }
