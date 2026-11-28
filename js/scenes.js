@@ -233,6 +233,10 @@ const PAINTED = {
   wizardCast:      { src: "assets/characters/wizard-cast.webp",             w: 542,  h: 833,  box: [4, 228, 538, 831], orb: [467, 321], sheet: "wizard" },
   dwarfSwing:      { src: "assets/characters/dwarf-swing.webp",             w: 349,  h: 700,  box: [4, 13, 345, 698], sheet: "dwarf" },
   barbarianSwing:  { src: "assets/characters/barbarian-swing.webp",         w: 455,  h: 716,  box: [4, 19, 451, 714], sheet: "barbarian" },
+  barbarianRaise:  { src: "assets/characters/barbarian-raise.webp",         w: 493,  h: 716,  box: [4, 4, 489, 714], sheet: "barbarian" },
+  dwarfReady:      { src: "assets/characters/dwarf-ready.webp",             w: 443,  h: 700,  box: [4, 206, 439, 698], sheet: "dwarf" },
+  // The dragon (faces left): sized by eye, since it's not on the height chart. jaw: the fire in its mouth.
+  dragon:          { src: "assets/characters/dragon.webp",                  w: 1702, h: 648,  box: [4, 4, 1698, 646], size: 250, jaw: [155, 494] },
   // The undead (all face left)
   skelSpear:       { src: "assets/characters/skeleton-spear.webp",          w: 651,  h: 708,  box: [4, 245, 647, 706], sheet: "skeleton" },
   skelAxe:         { src: "assets/characters/skeleton-axe.webp",            w: 432,  h: 708,  box: [4, 4, 428, 706], sheet: "skeleton" },
@@ -572,30 +576,50 @@ function castleArt() {
   return k.build();
 }
 
+/* ---------- Painted stage: the layout recipe every painted scene uses ---------- */
+// file: the background painting (1536 × 1024). floorRow: the image row where the characters' feet go.
+// squash: draw the painting as if this wide vertically (1600 = true shape; less shows a taller slice, as a mild
+//   horizontal stretch of the room only). drop: draw the scene this much lower (the panels move down with it;
+//   set the same drop on the SCENES entry). zoom: scales the whole cast to match the painting (proportions between
+//   characters still come only from the height chart).
+// Returns floor (the feet line), at(ix, iy) (a spot in the painting, in the scene), put(who, x, y, o) (a painted
+// character, zoomed), backdrop() (the painting, plus a mirrored copy below so the floor carries on behind the
+// panels), and frame(file, { w, bottom }) (a foreground frame's left and right halves, tucked into the corners).
+let stageId = 0;
+function paintedStage(k, file, { floorRow, squash = 1400, drop = 0, zoom = 1 }) {
+  const SX = 1600 / 1536, SY = squash / 1536, floor = 296 + drop, BG_Y = floor - floorRow * SY;
+  const img = (f, x, y, w, h = w * 1024 / 1536) => `<image href="assets/scenes/${f}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  const id = `stage${++stageId}`;
+  return {
+    floor,
+    at: (ix, iy) => ({ x: ix * SX, y: BG_Y + iy * SY }),
+    put: (who, x, y, o = {}) => painted(k, who, x, y, { ...o, scale: (o.scale || 1) * zoom }),
+    pointOf: (who, x, y, pt, o = {}) => paintedPoint(who, x, y, pt, (o.scale || 1) * zoom),
+    backdrop: () => img(file, 0, BG_Y, 1600, 1024 * SY) +
+      `<g transform="translate(0 ${2 * (BG_Y + 1024 * SY)}) scale(1 -1)">${img(file, 0, BG_Y, 1600, 1024 * SY)}</g>`,
+    frame(f, { w = 1100, bottom = 440 }) {
+      const h = w * 1024 / 1536, y = bottom - h;
+      k.defs(`<clipPath id="${id}L"><rect x="0" y="-100" width="${w / 2}" height="1300"/></clipPath>` +
+        `<clipPath id="${id}R"><rect x="${1600 - w / 2}" y="-100" width="${w / 2}" height="1300"/></clipPath>`);
+      return `<g clip-path="url(#${id}L)">${img(f, 0, y, w)}</g><g clip-path="url(#${id}R)">${img(f, 1600 - w, y, w)}</g>`;
+    }
+  };
+}
+
 /* ---------- The painted tavern (test) ---------- */
 const TAVERN_DROP = 90;                         // the tavern is drawn this much lower (and the panels move down with it)
 function paintedTavernArt() {
-  const floor = 296 + TAVERN_DROP;
   const k = sceneKit({ air: "#2a1a10", vignette: 0.5, grain: 0.05, seed: 2,
     figureFilter: "brightness(.92) contrast(1.03) saturate(.95) sepia(.1)" });     // warm them to the firelight
-  // The painting fills the frame's width but is drawn a little shorter than its true shape (as if 1400 wide), so a
-  // taller slice of the room fits above the panels. That's a 12.5% horizontal stretch, on the room only.
-  const SX = 1600 / 1536, SY = 1400 / 1536;                         // horizontal and vertical scale of the painting
-  const BG_Y = floor - 650 * SY;                                    // image row 650 (the floor in front of the wall) at the feet
-  const at = (ix, iy) => ({ x: ix * SX, y: BG_Y + iy * SY });       // a spot in the painting, in the scene
-  // Characters scale with the painting's height: 1.45 matched it at full size, so they shrink in step.
-  // Proportions between characters still come only from the height chart.
-  const ZOOM = 1.45 * 1400 / 1600;
-  const put = (who, x, y, o = {}) => painted(k, who, x, y, { ...o, scale: (o.scale || 1) * ZOOM });
+  // Row 650 is the floor in front of the wall. The painting is drawn "closer" than the dungeon's (its mantel candles
+  // are as big as a person there), so the cast is zoomed up: 1.45 at true shape, less with the squash.
+  const st = paintedStage(k, "tavern.webp", { floorRow: 650, squash: 1400, drop: TAVERN_DROP, zoom: 1.45 * 1400 / 1600 });
+  const { floor, put } = st;
   const back = { scale: 0.97 };                                     // farther from you: a touch smaller and higher
-  const img = (file, x, y, w, h = w * 1024 / 1536) => `<image href="assets/scenes/${file}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  const TABLE = { x: 715, stretch: 2.1 };                           // the party's long table (tabletop still 2′6″ high)
 
-  // The big table, widened for the whole party (tabletop still 2′6″ high)
-  const TABLE = { x: 715, stretch: 2.1 };
   k.layer("mid", () =>
-    img("tavern.webp", 0, BG_Y, 1600, 1024 * SY) +
-    // the floor carries on below the painting: a mirrored copy of it, flipped at its bottom edge
-    `<g transform="translate(0 ${2 * (BG_Y + 1024 * SY)}) scale(1 -1)">${img("tavern.webp", 0, BG_Y, 1600, 1024 * SY)}</g>` +
+    st.backdrop() +
     // by the hearth: the bard plays for the room
     put("bard", 205, floor) +
     // a small table between the hearth and the party: a hooded traveler and a feathered regular
@@ -608,32 +632,60 @@ function paintedTavernArt() {
     put("elfSit", 585, floor) +
     put("dwarfSit", 835, floor, { face: -1 }) +
     put("table", TABLE.x, floor + 4, { stretch: TABLE.stretch, anim: "still" }) +
-    // at the bar: three regulars on stools, the barkeep serving from behind the counter
+    // by the bar: three regulars round their table, the barkeep serving from behind the counter
     put("patronGreencloak", 960, floor - 8, back) +
     put("patronStraw", 1040, floor - 4, back) +
     put("patronRedcap", 1120, floor) +
-    put("table", 1040, floor + 10, { stretch: 1.6, anim: "still" }) +          // their table, in front of them
+    put("table", 1040, floor + 10, { stretch: 1.6, anim: "still" }) +
     put("barkeep", 1300, floor - 22, back) +
     put("bar", 1275, floor + 2, { anim: "still" }) +
     // just in the door by the window, heading for the bar with his sack
     put("walkerSack", 1470, floor + 6, { face: -1 }));
 
-  // Firelight from the hearth, and the candle on the party's table
-  const hearth = at(225, 555);
+  // Firelight from the hearth, and the candle on the party's table (kept small so it doesn't wash out the barbarian)
+  const hearth = st.at(225, 555);
   k.light({ kind: "fire", x: hearth.x, y: hearth.y, layer: "mid", ground: floor, radius: 230, strength: 0.4 });
-  const t = PAINTED.table, ts = paintedSize("table", ZOOM).size / t.h;
-  k.light({ kind: "lamp", x: TABLE.x + (t.flame[0] - (t.box[0] + t.box[2]) / 2) * ts * TABLE.stretch, y: floor + 4 - (t.box[3] - t.flame[1]) * ts,
-    layer: "mid", radius: 35, strength: 0.14 });                  // small, so it doesn't wash out the barbarian behind it
+  const flame = st.pointOf("table", 0, floor + 4, PAINTED.table.flame);
+  k.light({ kind: "lamp", x: TABLE.x + flame.x * TABLE.stretch, y: flame.y, layer: "mid", radius: 35, strength: 0.14 });
 
-  // Foreground: the frame's left and right halves, smaller, tucked into the bottom corners
-  const FW = 1100, FH = FW * 1024 / 1536, FY = 440 + TAVERN_DROP * 1.6 - FH;   // moves down a bit more than the scene, so the crates sit lower in the corners          // low enough that only the barrels and crates show
-  k.defs(`<clipPath id="tavL"><rect x="0" y="-100" width="${FW / 2}" height="1200"/></clipPath><clipPath id="tavR"><rect x="${1600 - FW / 2}" y="-100" width="${FW / 2}" height="1200"/></clipPath>`);
-  k.layer("foreground", () =>
-    `<g clip-path="url(#tavL)">${img("tavern-front.webp", 0, FY, FW)}</g>` +
-    `<g clip-path="url(#tavR)">${img("tavern-front.webp", 1600 - FW, FY, FW)}</g>`);
-
+  // Foreground: the frame's halves in the corners, sitting lower than the scene (its lanterns show in the top corners)
+  k.layer("foreground", () => st.frame("tavern-front.webp", { w: 1100, bottom: 440 + TAVERN_DROP * 1.6 }));
   k.particles({ kind: "embers", layer: "near", x0: hearth.x - 40, x1: hearth.x + 40, y0: hearth.y - 50, y1: hearth.y + 10, count: 12 })
    .particles({ kind: "dust", layer: "near", x0: 200, x1: 1400, y0: TAVERN_DROP, y1: floor - 16, count: 26, color: "#ffd9a0" });
+  return k.build();
+}
+
+/* ---------- The painted dragon's cave (test) ---------- */
+const CAVE_DROP = 90;
+function paintedCaveArt() {
+  const k = sceneKit({ air: "#3a2030", vignette: 0.5, grain: 0.05, seed: 3,
+    figureFilter: "brightness(.9) contrast(1.04) saturate(.95) sepia(.08)" });     // dusk light on the cast
+  const st = paintedStage(k, "cave.webp", { floorRow: 640, squash: 1400, drop: CAVE_DROP, zoom: 1.05 });
+  const { floor, put } = st;
+  const DRAGON = { x: 1150, y: floor - 6 };
+  const wizard = { who: "wizardCast", x: 470 };
+
+  k.layer("mid", () =>
+    st.backdrop() +
+    // the dragon crawls out of its lair toward the party
+    put("dragon", DRAGON.x, DRAGON.y, { face: -1, anim: "breathe" }) +
+    // the party stands its ground, left of center, facing it
+    put("elfAim", 375, floor) +
+    put(wizard.who, wizard.x, floor) +
+    put("dwarfReady", 580, floor, { anim: "lunge" }) +
+    put("barbarianRaise", 680, floor, { anim: "lunge" }));
+
+  // The fire glowing deep in the lair, the fire in the dragon's jaws, and the wizard's orb
+  const lair = st.at(1180, 380);
+  k.light({ kind: "fire", x: lair.x, y: lair.y, layer: "mid", radius: 200, color: "#ff5a1a", strength: 0.35 });
+  const jaw = st.pointOf("dragon", DRAGON.x, DRAGON.y, PAINTED.dragon.jaw);
+  k.light({ kind: "fire", x: jaw.x, y: jaw.y, layer: "mid", ground: floor, radius: 160, color: "#ff7a30", strength: 0.45 });
+  const orb = st.pointOf(wizard.who, wizard.x, floor, PAINTED[wizard.who].orb);
+  k.light({ kind: "magic", x: orb.x, y: orb.y, layer: "mid", color: "#9fe8ff", radius: 70, strength: 0.4 });
+
+  k.layer("foreground", () => st.frame("cave-front.webp", { w: 1100, bottom: 440 + CAVE_DROP * 1.6 }));
+  k.particles({ kind: "embers", layer: "near", x0: jaw.x - 60, x1: jaw.x + 120, y0: jaw.y - 40, y1: floor - 10, count: 22 })
+   .particles({ kind: "embers", layer: "mid", x0: lair.x - 120, x1: lair.x + 120, y0: lair.y - 60, y1: floor - 30, count: 14 });
   return k.build();
 }
 
@@ -643,6 +695,7 @@ const SCENES = [
   { id: "dungeon", name: "Dungeon", blurb: "The dead don't stay down", art: dungeonArt },
   { id: "dungeon-painted", name: "Cave Dungeon (Painted)", blurb: "Test: painted art, rubble and rock", art: () => paintedDungeonArt("dungeon-front.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "tavern-painted", name: "Tavern (Painted)", blurb: "Test: painted art", art: paintedTavernArt, thumb: "assets/scenes/tavern.webp", drop: TAVERN_DROP },
+  { id: "cave-painted", name: "Dragon's Cave (Painted)", blurb: "Test: painted art", art: paintedCaveArt, thumb: "assets/scenes/cave.webp", drop: CAVE_DROP },
   { id: "dungeon-mossy", name: "Mossy Dungeon (Painted)", blurb: "Test: painted art, mossy arches", art: () => paintedDungeonArt("dungeon-front-arch.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "cave", name: "Dragon's Cave", blurb: "Something stirs in the mountain", art: caveArt },
   { id: "town", name: "Town Square", blurb: "Market day", art: townArt },

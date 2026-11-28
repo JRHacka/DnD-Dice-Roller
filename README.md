@@ -70,7 +70,7 @@ If your computer is set to *reduce motion*, the scenes hold still.
 Your choice is saved.
 
 ### 🧪 In the works: painted art
-The scenes are getting a painted high-fantasy makeover, and the first ones are ready to try: pick **Cave Dungeon (Painted)**, **Mossy Dungeon (Painted)** or **Tavern (Painted)** from the Scene menu. In the dungeons the party battles a skeleton warband led by a hulking brute (the cave version is the one in the picture at the top); in the tavern they share a round by the fire while a bard plays.
+The scenes are getting a painted high-fantasy makeover, and the first ones are ready to try: pick **Cave Dungeon (Painted)**, **Mossy Dungeon (Painted)**, **Tavern (Painted)** or **Dragon's Cave (Painted)** from the Scene menu. In the dungeons the party battles a skeleton warband led by a hulking brute (the cave version is the one in the picture at the top); in the tavern they share a round by the fire while a bard plays; at the dragon's lair they stand their ground as a red dragon crawls out breathing fire.
 
 It sits *next to* the original Dungeon while it's being tested, so the six original scenes stay exactly as they are. The characters' poses are placeholders for now. Final art is on the way, then the other five scenes.
 
@@ -122,7 +122,7 @@ So the dice look completely natural, and they always agree with the result. No l
 
 ## 🗺️ The road ahead
 
-- 🎨 **Painted art for every scene**: both painted Dungeons and the Tavern are done; the town, dragon's cave, wizard's tower and castle are next
+- 🎨 **Painted art for every scene**: both painted Dungeons, the Tavern and the Dragon's Cave are done; the town, wizard's tower and castle are next
 - 🔄 **Scenes that follow the story**, switching on their own as the adventure moves from tavern to dungeon
 - ⚡ **Saved roll presets**, like *Longsword 1d8+3* or *Fireball 8d6*
 - 🧾 **Typed formulas**, like `2d6+1d4+3`
