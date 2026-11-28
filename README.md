@@ -70,7 +70,7 @@ If your computer is set to *reduce motion*, the scenes hold still.
 Your choice is saved.
 
 ### 🧪 In the works: painted art
-The scenes are getting a painted high-fantasy makeover, and the first one is ready to try: pick **Dungeon (Painted)** from the Scene menu. That's the one in the picture at the top.
+The scenes are getting a painted high-fantasy makeover, and the first ones are ready to try: pick **Cave Dungeon (Painted)** or **Mossy Dungeon (Painted)** from the Scene menu. The party battles a skeleton warband led by a hulking brute; the cave version is the one in the picture at the top.
 
 It sits *next to* the original Dungeon while it's being tested, so the six original scenes stay exactly as they are. The characters' poses are placeholders for now. Final art is on the way, then the other five scenes.
 
@@ -122,7 +122,7 @@ So the dice look completely natural, and they always agree with the result. No l
 
 ## 🗺️ The road ahead
 
-- 🎨 **Painted art for every scene**: the painted Dungeon is in testing; final character poses and the other five scenes are next
+- 🎨 **Painted art for every scene**: both painted Dungeons are done; the art for the other five scenes is in, and they're being built one at a time
 - 🔄 **Scenes that follow the story**, switching on their own as the adventure moves from tavern to dungeon
 - ⚡ **Saved roll presets**, like *Longsword 1d8+3* or *Fireball 8d6*
 - 🧾 **Typed formulas**, like `2d6+1d4+3`

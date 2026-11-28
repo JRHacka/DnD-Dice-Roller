@@ -200,7 +200,7 @@ function dungeonArt() {
 // How tall each kind of character stands, in feet, by D&D lore: boots to the top of the head (hats, helmets,
 // horns and raised weapons don't count). Dwarves stand 4–5 ft; elves and humans 5–6+ ft; our barbarian is a big one.
 // Every painted character's size comes from here, so everyone keeps the same relative scale in every scene and pose.
-const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4 };
+const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4, skeleton: 5.75, brute: 7 };   // the brute: a hulking undead
 const UNITS_PER_FOOT = 24;                      // the scene's scale at the front of the floor: a 5′9″ hero is 138 units tall
 // Each pose sheet: what kind of character it is, and how tall the standing body is in its images, in pixels
 // (boots to the top of the head, worked out from eye level: eyes sit at ~93.5% of a body's height)
@@ -208,25 +208,24 @@ const SHEETS = {
   elf:    { kind: "elf",   body: 697 },
   wizard: { kind: "human", body: 630 },
   dwarf:  { kind: "dwarf", body: 545 },
-  barbarian: { kind: "barbarian", body: 629 }
+  barbarian: { kind: "barbarian", body: 629 },
+  // Every skeleton on this sheet is lunging (knees bent, legs spread), so eye level sits ~12% lower than standing:
+  // the measured body (axe skeleton 521 px, brute 586 px) is divided by 0.88 to get their standing height.
+  skeleton:  { kind: "skeleton",  body: 592 },
+  skeletonBrute: { kind: "brute", body: 666 }    // same sheet, but he's his own kind
 };
 // Each image: its size and the box around the character, in pixels (measured from the images), and its sheet.
 // Every pose in a sheet has the same height with the feet on the bottom edge, so they all share one scale.
-// The old front-facing placeholders have no sheet yet, so they carry a size picked by eye instead.
 const PAINTED = {
-  wizard:          { src: "assets/characters/wizard-standard.webp",         w: 1024, h: 1536, box: [47, 0, 993, 1530], orb: [901, 166], size: 143 },
-  elf:             { src: "assets/characters/elf-standard.webp",            w: 1024, h: 1536, box: [20, 8, 996, 1513], size: 141 },
-  dwarf:           { src: "assets/characters/dwarf-standard.webp",          w: 1024, h: 1536, box: [12, 140, 1007, 1511], size: 123 },
   elfAim:          { src: "assets/characters/elf-aim.webp",                 w: 449,  h: 807,  box: [4, 74, 445, 805], sheet: "elf" },
   wizardCast:      { src: "assets/characters/wizard-cast.webp",             w: 542,  h: 833,  box: [4, 228, 538, 831], orb: [467, 321], sheet: "wizard" },
   dwarfSwing:      { src: "assets/characters/dwarf-swing.webp",             w: 349,  h: 700,  box: [4, 13, 345, 698], sheet: "dwarf" },
   barbarianSwing:  { src: "assets/characters/barbarian-swing.webp",         w: 455,  h: 716,  box: [4, 19, 451, 714], sheet: "barbarian" },
-  barbarian:       { src: "assets/characters/barbarian-standard.webp",      w: 1024, h: 1536, box: [34, 6, 988, 1529], size: 158 },
-  skeletonSword:   { src: "assets/characters/skeleton-sword-standard.webp", w: 1024, h: 1536, box: [70, 10, 981, 1519], size: 141 },
-  skeletonSpear:   { src: "assets/characters/skeleton-spear-standard.webp", w: 1024, h: 1536, box: [7, 337, 1023, 1377], size: 141 },
-  skeletonBrute:   { src: "assets/characters/skeleton-brute-standard.webp", w: 1024, h: 1536, box: [10, 0, 1004, 1523], size: 192 },
-  skeletonBow:     { src: "assets/characters/skeleton-bow-standard.webp",   w: 1024, h: 1536, box: [26, 15, 987, 1523], size: 141 },
-  skeletonAxe:     { src: "assets/characters/skeleton-axe-standard.webp",   w: 1024, h: 1536, box: [20, 85, 1000, 1495], size: 141 }
+  // The undead (all face left)
+  skelSpear:       { src: "assets/characters/skeleton-spear.webp",          w: 651,  h: 708,  box: [4, 245, 647, 706], sheet: "skeleton" },
+  skelAxe:         { src: "assets/characters/skeleton-axe.webp",            w: 432,  h: 708,  box: [4, 4, 428, 706], sheet: "skeleton" },
+  skelBow:         { src: "assets/characters/skeleton-bow.webp",            w: 475,  h: 708,  box: [4, 80, 471, 706], sheet: "skeleton" },
+  skelBrute:       { src: "assets/characters/skeleton-brute.webp",          w: 635,  h: 708,  box: [4, 62, 631, 706], sheet: "skeletonBrute" },
 };
 // How big to draw an image (its full height, in scene units). scale: extra sizing for depth, e.g. 0.95 for a back row.
 // Also returns how tall the character's body is on screen (for its shadow).
@@ -249,7 +248,7 @@ const paintedPoint = (who, x, floor, [px, py], scale = 1) => {
   return { x: x + (px - (l + r) / 2) * s, y: floor - (b - py) * s };
 };
 
-function paintedDungeonArt() {
+function paintedDungeonArt(front = "dungeon-front.webp") {
   const floor = 296;
   const k = sceneKit({ air: "#0b1416", vignette: 0.55, grain: 0.06, seed: 4,
     figureFilter: "brightness(.8) contrast(1.05) saturate(.88) sepia(.12)" });   // dim and warm them to the torchlight
@@ -266,15 +265,12 @@ function paintedDungeonArt() {
     painted(k, wizard.who, wizard.x, floor) +
     painted(k, "dwarfSwing", 580, floor, { anim: "lunge" }) +
     painted(k, "barbarianSwing", 690, floor, { anim: "lunge" }) +
-    // the undead, right of center, facing left: two staggered rows, with the giant anchoring the right flank
-    // back row: in the gaps of the front row, a bit smaller and dimmer
-    painted(k, "skeletonSword", 950, floor - 14, { scale: 0.95, face: -1, filter: "brightness(.74) contrast(1.05) saturate(.85) sepia(.12)" }) +
-    painted(k, "skeletonBow", 1050, floor - 14, { scale: 0.965, face: -1, filter: "brightness(.74) contrast(1.05) saturate(.85) sepia(.12)" }) +
-    // the giant: in front of the back row, out on the right
-    painted(k, "skeletonBrute", 1180, floor - 4, { face: -1, anim: "lunge" }) +
+    // the undead, right of center, facing left: the archer in the back row, the giant anchoring the right flank
+    painted(k, "skelBow", 1060, floor - 14, { scale: 0.965, face: -1, filter: "brightness(.74) contrast(1.05) saturate(.85) sepia(.12)" }) +
+    painted(k, "skelBrute", 1215, floor - 4, { face: -1, anim: "lunge" }) +
     // front row: on the ground line, leading the charge
-    painted(k, "skeletonAxe", 1000, floor + 2, { face: -1, anim: "lunge" }) +
-    painted(k, "skeletonSpear", 900, floor + 2, { face: -1, anim: "lunge" }));
+    painted(k, "skelAxe", 1000, floor + 2, { face: -1, anim: "lunge" }) +
+    painted(k, "skelSpear", 870, floor + 2, { face: -1, anim: "lunge" }));
 
   // Torch glows on the painted torches, so they flicker (the painting already has the torches themselves)
   for (const [x, y] of [[193, 67], [758, 75], [1415, 77]])
@@ -284,7 +280,7 @@ function paintedDungeonArt() {
   k.light({ kind: "magic", x: orb.x, y: orb.y, layer: "mid", color: "#9fe8ff", radius: 75, strength: 0.45 });
 
   // Foreground: the rubble overlay, framing the edges
-  k.layer("foreground", () => paint("dungeon-front.webp"));
+  k.layer("foreground", () => paint(front));
 
   // Dust drifting in the torchlight
   k.particles({ kind: "dust", layer: "near", x0: 110, x1: 300, y0: 40, y1: 260, count: 14, color: "#ffd9a0" })
@@ -549,7 +545,8 @@ function castleArt() {
 const SCENES = [
   { id: "tavern", name: "Tavern", blurb: "Mugs up by the fire", art: tavernArt },
   { id: "dungeon", name: "Dungeon", blurb: "The dead don't stay down", art: dungeonArt },
-  { id: "dungeon-painted", name: "Dungeon (Painted)", blurb: "Test: painted art", art: paintedDungeonArt, thumb: "assets/scenes/dungeon.webp" },
+  { id: "dungeon-painted", name: "Cave Dungeon (Painted)", blurb: "Test: painted art, rubble and rock", art: () => paintedDungeonArt("dungeon-front.webp"), thumb: "assets/scenes/dungeon.webp" },
+  { id: "dungeon-mossy", name: "Mossy Dungeon (Painted)", blurb: "Test: painted art, mossy arches", art: () => paintedDungeonArt("dungeon-front-arch.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "cave", name: "Dragon's Cave", blurb: "Something stirs in the mountain", art: caveArt },
   { id: "town", name: "Town Square", blurb: "Market day", art: townArt },
   { id: "tower", name: "Wizard's Tower", blurb: "Incoming!", art: towerArt },
