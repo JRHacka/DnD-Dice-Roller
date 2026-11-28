@@ -200,7 +200,7 @@ function dungeonArt() {
 // How tall each kind of character stands, in feet, by D&D lore: boots to the top of the head (hats, helmets,
 // horns and raised weapons don't count). Dwarves stand 4–5 ft; elves and humans 5–6+ ft; our barbarian is a big one.
 // Every painted character's size comes from here, so everyone keeps the same relative scale in every scene and pose.
-const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4, skeleton: 5.75, brute: 7, woman: 5.4 };   // the brute: a hulking undead
+const HEIGHT_FT = { elf: 5.75, human: 5.75, dwarf: 4.4, barbarian: 6.4, skeleton: 5.75, brute: 7, woman: 5.4, child: 4 };   // the brute: a hulking undead
 const UNITS_PER_FOOT = 24;                      // the scene's scale at the front of the floor: a 5′9″ hero is 138 units tall
 // Each pose sheet: what kind of character it is, and how tall the standing body is in its images, in pixels
 // (boots to the top of the head, worked out from eye level: eyes sit at ~93.5% of a body's height)
@@ -224,7 +224,19 @@ const SHEETS = {
   patronBluedress:  { kind: "woman", body: 892 },
   patronHood:       { kind: "human", body: 881 },
   patronFeather:    { kind: "human", body: 1011 },
-  walkerSack:       { kind: "human", body: 775 }     // standing (mid-stride)
+  walkerSack:       { kind: "human", body: 775 },    // standing (mid-stride)
+  // Town folk (standing; the two women share their sheet's scale, as do the two merchants)
+  walkerWomen:      { kind: "woman", body: 748 },
+  merchants:        { kind: "human", body: 717 },
+  oldwoman:         { kind: "woman", body: 681 },
+  potter:           { kind: "human", body: 745 },
+  kid:              { kind: "child", body: 1154 },
+  // Tower and castle
+  darkWizard:       { kind: "human", body: 1048 },   // lunging: eye-level body / 0.88
+  king:             { kind: "human", body: 821 },
+  queen:            { kind: "woman", body: 771 },    // same sheet as the king, so his pixel scale: 821 × 5.4 / 5.75
+  guards:           { kind: "human", body: 735 },
+  guardWoman:       { kind: "woman", body: 690 }
 };
 // Each image: its size and the box around the character, in pixels (measured from the images), and its sheet.
 // Every pose in a sheet has the same height with the feet on the bottom edge, so they all share one scale.
@@ -235,6 +247,34 @@ const PAINTED = {
   barbarianSwing:  { src: "assets/characters/barbarian-swing.webp",         w: 455,  h: 716,  box: [4, 19, 451, 714], sheet: "barbarian" },
   barbarianRaise:  { src: "assets/characters/barbarian-raise.webp",         w: 493,  h: 716,  box: [4, 4, 489, 714], sheet: "barbarian" },
   dwarfReady:      { src: "assets/characters/dwarf-ready.webp",             w: 443,  h: 700,  box: [4, 206, 439, 698], sheet: "dwarf" },
+  // More poses and everyone else (town, tower, castle). Stalls: props, ~9 ft to the top of the awning.
+  elfStand:        { src: "assets/characters/elf-stand.webp", w: 335, h: 807, box: [4, 105, 331, 805], sheet: "elf" },
+  wizardStand:     { src: "assets/characters/wizard-stand.webp", w: 317, h: 833, box: [4, 158, 313, 831], sheet: "wizard" },
+  dwarfStand:      { src: "assets/characters/dwarf-stand.webp", w: 356, h: 700, box: [4, 138, 352, 698], sheet: "dwarf" },
+  barbarianStand:  { src: "assets/characters/barbarian-stand.webp", w: 394, h: 716, box: [4, 58, 390, 714], sheet: "barbarian" },
+  elfAimUp:        { src: "assets/characters/elf-aim-up.webp", w: 465, h: 807, box: [4, 4, 461, 805], sheet: "elf" },
+  wizardRaise:     { src: "assets/characters/wizard-raise.webp", w: 503, h: 833, box: [4, 4, 499, 831], sheet: "wizard", orb: [396, 83] },
+  dwarfRaise:      { src: "assets/characters/dwarf-raise.webp", w: 337, h: 700, box: [4, 4, 333, 698], sheet: "dwarf" },
+  elfKneel:        { src: "assets/characters/elf-kneel.webp", w: 390, h: 807, box: [4, 363, 386, 805], sheet: "elf" },
+  wizardKneel:     { src: "assets/characters/wizard-kneel.webp", w: 360, h: 833, box: [4, 281, 356, 831], sheet: "wizard" },
+  dwarfKneel:      { src: "assets/characters/dwarf-kneel.webp", w: 351, h: 700, box: [4, 272, 347, 698], sheet: "dwarf" },
+  barbarianKneel:  { src: "assets/characters/barbarian-kneel.webp", w: 467, h: 716, box: [4, 274, 463, 714], sheet: "barbarian" },
+  darkWizard:      { src: "assets/characters/dark-wizard.webp", w: 1084, h: 1298, box: [4, 4, 1080, 1296], sheet: "darkWizard", hand: [40, 750] },
+  king:            { src: "assets/characters/king-knighting.webp", w: 1046, h: 886, box: [4, 4, 1042, 884], sheet: "king" },
+  queen:           { src: "assets/characters/queen-knighting.webp", w: 587, h: 886, box: [4, 8, 583, 884], sheet: "queen" },
+  guardSpear:      { src: "assets/characters/guard-spear.webp", w: 308, h: 869, box: [4, 4, 304, 867], sheet: "guards" },
+  guardHalberd:    { src: "assets/characters/guard-halberd.webp", w: 314, h: 869, box: [4, 8, 310, 867], sheet: "guards" },
+  guardCaptain:    { src: "assets/characters/guard-captain.webp", w: 544, h: 869, box: [4, 84, 540, 867], sheet: "guards" },
+  guardSpear2:     { src: "assets/characters/guard-spear-2.webp", w: 294, h: 869, box: [4, 8, 290, 867], sheet: "guardWoman" },
+  merchantCoin:    { src: "assets/characters/merchant-coin.webp", w: 496, h: 784, box: [4, 4, 492, 782], sheet: "merchants" },
+  merchantPotion:  { src: "assets/characters/merchant-potion.webp", w: 465, h: 784, box: [4, 38, 461, 782], sheet: "merchants" },
+  oldwoman:        { src: "assets/characters/oldwoman-apple.webp", w: 442, h: 784, box: [4, 78, 438, 782], sheet: "oldwoman" },
+  potter:          { src: "assets/characters/potter-jug.webp", w: 349, h: 784, box: [4, 11, 345, 782], sheet: "potter" },
+  walkerBasket:    { src: "assets/characters/walker-basket.webp", w: 380, h: 784, box: [4, 22, 376, 782], sheet: "walkerWomen" },
+  walkerFlowers:   { src: "assets/characters/walker-flowers.webp", w: 364, h: 784, box: [4, 22, 360, 782], sheet: "walkerWomen" },
+  kid:             { src: "assets/characters/kid-run.webp", w: 906, h: 1397, box: [4, 4, 902, 1395], sheet: "kid" },
+  stallFruit:      { src: "assets/characters/stall-fruit.webp", w: 833, h: 782, box: [4, 4, 829, 780], size: 216 },
+  stallPottery:    { src: "assets/characters/stall-pottery.webp", w: 842, h: 782, box: [4, 4, 838, 780], size: 216 },
   // The dragon (faces left): sized by eye, since it's not on the height chart. jaw: the fire in its mouth.
   dragon:          { src: "assets/characters/dragon.webp",                  w: 1702, h: 648,  box: [4, 4, 1698, 646], size: 250, jaw: [155, 494] },
   // The undead (all face left)
@@ -689,6 +729,116 @@ function paintedCaveArt() {
   return k.build();
 }
 
+/* ---------- The painted town square (test) ---------- */
+const TOWN_DROP = 90;
+function paintedTownArt() {
+  const k = sceneKit({ air: "#cfe0ee", vignette: 0.25, grain: 0.04, seed: 5, cast: -0.9,
+    figureFilter: "brightness(1) contrast(1.02) saturate(1)" });
+  const st = paintedStage(k, "town.webp", { floorRow: 600, squash: 1400, drop: TOWN_DROP, zoom: 1.25 });
+  const { floor, put } = st;
+  const back = { scale: 0.95 };
+  k.layer("mid", () =>
+    st.backdrop() +
+    // the market: stalls either side of the fountain, with their keepers
+    put("stallFruit", 600, floor - 16, { ...back, anim: "still" }) +
+    put("oldwoman", 700, floor - 4, back) +
+    put("stallPottery", 1130, floor - 16, { ...back, anim: "still" }) +
+    put("potter", 1015, floor - 4, { ...back, flip: true, face: -1 }) +
+    // townsfolk going about their day
+    put("walkerBasket", 880, floor + 6) +
+    put("merchantPotion", 1260, floor + 2, { flip: true, face: -1 }) +
+    put("merchantCoin", 1355, floor + 8) +
+    put("walkerFlowers", 1460, floor + 4, { flip: true, face: -1 }) +
+    put("kid", 790, floor + 14) +
+    // the party, strolling in from the left
+    put("elfStand", 190, floor + 10) +
+    put("wizardStand", 275, floor + 10) +
+    put("dwarfStand", 365, floor + 10) +
+    put("barbarianStand", 460, floor + 10));
+  k.layer("foreground", () => st.frame("town-front.webp", { w: 1100, bottom: 440 + TOWN_DROP * 1.6 }));
+  k.particles({ kind: "dust", layer: "near", x0: 100, x1: 1500, y0: TOWN_DROP, y1: floor - 20, count: 14, color: "#fff8e0" });
+  return k.build();
+}
+
+/* ---------- The painted wizard's tower (test) ---------- */
+const TOWER_DROP = 90;
+function paintedTowerArt() {
+  const k = sceneKit({ air: "#3a2a5a", vignette: 0.55, grain: 0.05, seed: 6,
+    figureFilter: "brightness(.85) contrast(1.04) saturate(.92) hue-rotate(-6deg)" });   // storm light
+  const st = paintedStage(k, "tower.webp", { floorRow: 620, squash: 1400, drop: TOWER_DROP, zoom: 1.05 });
+  const { floor, put } = st;
+  // The dark wizard on the landing at the top of his tower's stairs (farther away, so smaller), hurling fireballs at the party
+  const landing = st.at(1095, 478), DW = { x: landing.x, y: landing.y, scale: 0.85 };
+  const wizard = { who: "wizardRaise", x: 470 };
+  const hand = st.pointOf("darkWizard", DW.x, DW.y, PAINTED.darkWizard.hand, DW);
+  const fs = paintedSize("darkWizard", DW.scale * 1.05).size / PAINTED.darkWizard.h, FW = 279 * fs, FH = 381 * fs;
+  const FLY = 2.6, shots = [{ to: [700, floor - 30], delay: 0 }, { to: [610, floor - 60], delay: 0.9 }, { to: [790, floor - 20], delay: 1.75 }];
+  let fireballs = "";
+  for (const sh of shots) {
+    const dx = sh.to[0] - hand.x, dy = sh.to[1] - hand.y;
+    fireballs += `<g class="kit-fly" style="--fx:${dx}px;--fy:${dy}px;animation-duration:${FLY}s;animation-delay:-${sh.delay}s">` +
+      `<image href="assets/characters/dark-fireball.webp" x="${hand.x - FW * 0.35}" y="${hand.y - FH * 0.65}" width="${FW}" height="${FH}"/></g>`;
+    k.light({ kind: "magic", x: hand.x, y: hand.y, layer: "mid", color: "#c060ff", radius: 110, strength: 0.5, sweep: { dx, dy, dur: FLY, delay: sh.delay } });
+    k.light({ kind: "magic", x: hand.x, y: floor - 6, layer: "mid", color: "#b050ff", radius: 150, strength: 0.4, sweep: { dx, dy: 0, dur: FLY, delay: sh.delay } });
+  }
+  k.layer("mid", () =>
+    st.backdrop() +
+    put("darkWizard", DW.x, DW.y, { scale: DW.scale, face: -1, anim: "lunge", filter: "brightness(1.08) contrast(1.15) saturate(1.1) drop-shadow(0 0 6px #000)" }) +
+    fireballs +
+    // the party below, the wizard holding up his shield spell
+    put("elfAimUp", 380, floor) +
+    put(wizard.who, wizard.x, floor) +
+    put("dwarfRaise", 570, floor, { anim: "lunge" }) +
+    put("barbarianRaise", 665, floor, { anim: "lunge" }));
+  // purple light from the tower's braziers (none on the dark wizard: screen-blended light washes out his robes), and the party's shield
+  for (const [ix, iy] of [[990, 430], [1370, 430]]) {
+    const p = st.at(ix, iy);
+    k.light({ kind: "magic", x: p.x, y: p.y, layer: "mid", color: "#c050ff", radius: 120, strength: 0.4 });
+  }
+  const orb = st.pointOf(wizard.who, wizard.x, floor, PAINTED[wizard.who].orb);
+  k.light({ kind: "magic", x: orb.x, y: orb.y + 60, layer: "mid", color: "#7fe3ff", radius: 210, strength: 0.25 });
+  // the blast where they land
+  k.light({ kind: "fire", x: 700, y: floor, layer: "mid", ground: floor + 2, radius: 160, color: "#c060ff", strength: 0.35 });
+  k.layer("foreground", () => st.frame("tower-front.webp", { w: 1100, bottom: 440 + TOWER_DROP * 1.6 }));
+  k.particles({ kind: "embers", layer: "near", x0: 640, x1: 800, y0: floor - 50, y1: floor - 4, count: 16, color: "#d080ff" });
+  return k.build();
+}
+
+/* ---------- The painted castle (test) ---------- */
+const CASTLE_DROP = 90;
+function paintedCastleArt() {
+  const k = sceneKit({ air: "#a08a6a", vignette: 0.4, grain: 0.04, seed: 8,
+    figureFilter: "brightness(.95) contrast(1.03) saturate(.98) sepia(.08)" });
+  const st = paintedStage(k, "castle.webp", { floorRow: 640, squash: 1400, drop: CASTLE_DROP, zoom: 1.2 });
+  const { floor, put } = st;
+  const back = { scale: 0.96 };
+  k.layer("mid", () =>
+    st.backdrop() +
+    // guards keep watch at either side
+    put("guardSpear", 300, floor - 6, back) +
+    put("guardSpear2", 1440, floor - 6, { ...back, flip: true, face: -1 }) +
+    put("guardHalberd", 1350, floor - 6, { ...back, flip: true, face: -1 }) +
+    // the queen looks on; the king knights the party, kneeling before him in a row
+    put("queen", 1110, floor - 10, back) +
+    put("king", 940, floor, { face: -1 }) +
+    put("wizardKneel", 470, floor) +
+    put("elfKneel", 560, floor) +
+    put("dwarfKneel", 650, floor) +
+    put("barbarianKneel", 755, floor));
+  // daylight shafts from the two windows, and the candle sconces
+  for (const ix of [290, 650]) {
+    const w = st.at(ix, 230);
+    k.light({ kind: "window", x: w.x, y: w.y, layer: "mid", ground: floor, w: 100, h: 280, color: "#fff2d0", strength: 0.22, radius: 150 });
+    k.particles({ kind: "dust", layer: "near", x0: w.x - 80, x1: w.x + 120, y0: w.y, y1: floor - 10, count: 12, color: "#fff4d8" });
+  }
+  for (const [ix, iy] of [[470, 370], [930, 370], [1360, 370]]) {
+    const c = st.at(ix, iy);
+    k.light({ kind: "lamp", x: c.x, y: c.y, layer: "mid", radius: 90, strength: 0.25 });
+  }
+  k.layer("foreground", () => st.frame("castle-front.webp", { w: 1100, bottom: 440 + CASTLE_DROP * 1.6 }));
+  return k.build();
+}
+
 /* ---------- The catalog ---------- */
 const SCENES = [
   { id: "tavern", name: "Tavern", blurb: "Mugs up by the fire", art: tavernArt },
@@ -696,6 +846,9 @@ const SCENES = [
   { id: "dungeon-painted", name: "Cave Dungeon (Painted)", blurb: "Test: painted art, rubble and rock", art: () => paintedDungeonArt("dungeon-front.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "tavern-painted", name: "Tavern (Painted)", blurb: "Test: painted art", art: paintedTavernArt, thumb: "assets/scenes/tavern.webp", drop: TAVERN_DROP },
   { id: "cave-painted", name: "Dragon's Cave (Painted)", blurb: "Test: painted art", art: paintedCaveArt, thumb: "assets/scenes/cave.webp", drop: CAVE_DROP },
+  { id: "town-painted", name: "Town Square (Painted)", blurb: "Test: painted art", art: paintedTownArt, thumb: "assets/scenes/town.webp", drop: TOWN_DROP },
+  { id: "tower-painted", name: "Wizard's Tower (Painted)", blurb: "Test: painted art", art: paintedTowerArt, thumb: "assets/scenes/tower.webp", drop: TOWER_DROP },
+  { id: "castle-painted", name: "Castle (Painted)", blurb: "Test: painted art", art: paintedCastleArt, thumb: "assets/scenes/castle.webp", drop: CASTLE_DROP },
   { id: "dungeon-mossy", name: "Mossy Dungeon (Painted)", blurb: "Test: painted art, mossy arches", art: () => paintedDungeonArt("dungeon-front-arch.webp"), thumb: "assets/scenes/dungeon.webp" },
   { id: "cave", name: "Dragon's Cave", blurb: "Something stirs in the mountain", art: caveArt },
   { id: "town", name: "Town Square", blurb: "Market day", art: townArt },
