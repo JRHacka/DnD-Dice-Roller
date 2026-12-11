@@ -48,31 +48,27 @@ Click **Roll** and watch them go. The dice are tossed onto the table, bounce, tu
 Roll up to **20 dice at once**, and mix any types you like: 2d6 + 1d8 for a sneak attack, 8d6 for a Fireball. They shrink to fit and bump into each other on the way.
 
 ### 🗺️ Scenes
-Click **Scene** at the top to set the mood. The scene fills the whole page behind the dice tray and party, with the party in the middle of the action at the top and the ground running down behind the (slightly see-through) wooden panels:
+Click **Scene** at the top to set the mood. Each scene is painted in a high-fantasy style and fills the whole page behind the dice tray and party, with the party in the middle of the action at the top and the floor running down behind the (slightly see-through) wooden panels:
 
-| Scene | What's happening |
-|---|---|
-| 🍺 Tavern | The party shares a round by the fire |
-| 💀 Dungeon | Skeletons and draugr block the tunnel |
-| 🐉 Dragon's Cave | A dragon crawls out of the mountain |
-| 🏘️ Town Square | Market day, with shops and townsfolk |
-| 🔥 Wizard's Tower | A dark wizard rains fireballs on the party |
-| 👑 Castle | The king knights the heroes |
+| | Scene | What's happening |
+|---|---|---|
+| <img src="docs/scenes/tavern.webp" width="320" alt="The tavern: the party at a long table by the fire, a bard playing, regulars at the bar"> | 🍺 **Tavern** | The party shares a long table by the fire while a bard plays |
+| <img src="docs/scenes/dungeon.webp" width="320" alt="The cave dungeon: the four heroes face a skeleton warband in a torch-lit stone hall"> | 💀 **Cave Dungeon** | The party battles a skeleton warband led by a hulking brute (the picture at the top) |
+| <img src="docs/scenes/dungeon-mossy.webp" width="320" alt="The mossy dungeon: the same fight, framed by old mossy stone arches and a hanging chain"> | 🌿 **Mossy Dungeon** | The same fight, under old mossy arches |
+| <img src="docs/scenes/cave.webp" width="320" alt="The dragon's cave: a red dragon crawls out of its treasure-filled lair toward the party"> | 🐉 **Dragon's Cave** | A red dragon crawls out of its lair breathing fire |
+| <img src="docs/scenes/town.webp" width="320" alt="The town square: market stalls either side of a fountain, townsfolk and the party strolling in"> | 🏘️ **Town Square** | Market day, with stalls, a fountain and townsfolk |
+| <img src="docs/scenes/tower.webp" width="320" alt="The wizard's tower: a dark wizard on his doorstep hurls purple fireballs at the party under a stormy sky"> | 🔥 **Wizard's Tower** | A dark wizard hurls purple fireballs from his doorstep |
+| <img src="docs/scenes/castle.webp" width="320" alt="The castle: the party kneels on a red carpet before the king and queen, with the throne behind them"> | 👑 **Castle** | The king knights the kneeling party |
 
 Every scene has real depth and atmosphere:
-- **Layers** that shift slightly as you move the mouse, with distant things fading into haze
-- **Real light**: torches, fires, lamps, windows and magic flicker and light up the stone, wood and ground around them
-- **Life**: drifting dust and embers, twinkling stars, clouds rolling by, banners swaying, and fireballs flying from the wizard's tower
+- **Layers** that shift slightly as you move the mouse
+- **Real light**: torches, fires, candles, windows and magic flicker and glow over the painting
+- **Life**: drifting dust and embers, characters who breathe and sway, and fireballs flying from the wizard's tower
 - **Soft shadows** under everyone, and a color mood for each place
 
 If your computer is set to *reduce motion*, the scenes hold still.
 
 Your choice is saved.
-
-### 🧪 In the works: painted art
-Every scene now has a painted high-fantasy version, ready to try from the Scene menu: **Cave Dungeon** and **Mossy Dungeon** (the party battles a skeleton warband led by a hulking brute; the cave version is the one in the picture at the top), **Tavern** (a round by the fire while a bard plays), **Dragon's Cave** (a red dragon crawls out breathing fire), **Town Square** (market day), **Wizard's Tower** (a dark wizard hurls purple fireballs from his doorstep) and **Castle** (the king knights the kneeling party). They're marked *(Painted)* while they're being reviewed.
-
-It sits *next to* the original Dungeon while it's being tested, so the six original scenes stay exactly as they are. The characters' poses are placeholders for now. Final art is on the way, then the other five scenes.
 
 ### 🎨 Dice skins
 Click **Dice skin** in the corner of the dice table to pick from 40 skins: classics, gemstones, metals, camo (woodland, desert, arctic, digital and more), marble, wood and cosmic. Or use **Make your own** to pick colors, a pattern and a finish. Your choice is saved.
@@ -122,7 +118,7 @@ So the dice look completely natural, and they always agree with the result. No l
 
 ## 🗺️ The road ahead
 
-- 🎨 **Painted art for every scene**: all seven painted scenes are built; next comes review and polish, then they replace the originals
+- 🎨 **More painted scenes and characters**, using the extra art already waiting (more guards, new poses for the king and queen, a fire-wielding sorcerer)
 - 🔄 **Scenes that follow the story**, switching on their own as the adventure moves from tavern to dungeon
 - ⚡ **Saved roll presets**, like *Longsword 1d8+3* or *Fireball 8d6*
 - 🧾 **Typed formulas**, like `2d6+1d4+3`
@@ -154,12 +150,13 @@ js/roll.js             The dice rules: works out a roll, nothing else
 js/app.js              The party & initiative, roll log
 js/tray.js             Dice pool, modifier, advantage, the Roll button
 js/skins.js            The 40 dice skins, pattern painter and skin menu
-js/figures.js          The party, monsters, townsfolk and props, drawn as low-poly SVG
+js/figures.js          Small SVG drawing helpers (used for the scene kit's lights)
 js/scenekit.js         Scene kit: tools for scenes with depth, light and atmosphere
-js/scenes.js           The six scenes and the scene menu
+js/scenes.js           The painted scenes, their cast, and the scene menu
 js/dice3d.js           The 3D dice: shapes, numbers, physics, rolling, glow
 supabase/schema.sql    The accounts database: one table and its access rules
 docs/screenshot.webp   The picture at the top of this page
+docs/scenes/           The scene pictures in the table above
 assets/                Painted art for the scenes and characters (web-size WebP)
 README.md              You are here
 ```
