@@ -141,7 +141,7 @@ function sceneKit({ air = "#8a94a8", grade = null, vignette = 0.45, grain = 0.1,
 
     // A texture over a shape you've already drawn. kind: "stone", "wood" or "ground". Use inside a layer's SVG.
     // Only put texture where the layer has something drawn: over empty space it shows as a gray film.
-    // tex() gives [fill, extra] for any drawing helper, e.g. blob(points, ...k.tex("stone")) repeats a shape as texture.
+    // tex() gives [fill, extra] for any drawing helper, e.g. P(points, ...k.tex("stone")) repeats a shape as texture.
     tex: (kind, opacity = 0.4, blend = "overlay") => [`url(#kit-tex-${kind})`, ` opacity="${opacity}" style="mix-blend-mode:${blend}"`],
     texPoly: (points, kind, opacity = 0.4, blend = "overlay") => P(points, `url(#kit-tex-${kind})`, ` opacity="${opacity}" style="mix-blend-mode:${blend}"`),
     texRect: (x, y, w, h, kind, opacity = 0.4, blend = "overlay") => rect(x, y, w, h, `url(#kit-tex-${kind})`, ` opacity="${opacity}" style="mix-blend-mode:${blend}"`),
@@ -276,17 +276,14 @@ function kitMount(el) {
 }
 
 /* ---------- How a scene uses the kit ----------
+   The painted scenes in scenes.js are the real examples. In short:
    function forestArt() {
-     const k = sceneKit({ air: "#9fb4c8", grade: { color: "#ffcf8a", opacity: 0.2 }, vignette: 0.5 });
-     k.defs(grad("forestSky", [[0, "#6a8ab0"], [1, "#e0d0b0"]]));
-     k.layer("sky", t => rect(0, TOP, VIEW_W, VIEW_H - TOP, "url(#forestSky)"))
-      .layer("far", t => ridge(1, 200, 50, t("#3a5a3a")), { mist: 0.35 })        // t() hazes colors for this layer
-      .layer("mid", t => trees(t) + k.light({ kind: "window", x: 900, y: 210, layer: "mid", ground: 300, w: 22, h: 28 }))
-      .layer("near", t => rect(0, 300, VIEW_W, BOTTOM - 300, "#2a3a22") + k.texRect(0, 300, VIEW_W, BOTTOM - 300, "ground")
-         + k.on(500, 300, 1, PARTY.wizard(500, 300, 1)) + k.light({ kind: "fire", x: 620, y: 300, layer: "near", ground: 304 }))
-      .layer("foreground", t => ferns())
-      .particles({ kind: "fireflies", y0: 150, y1: 300 })
-      .particles({ kind: "embers", x0: 600, x1: 640, y0: 270, y1: 295 });
+     const k = sceneKit({ air: "#9fb4c8", vignette: 0.5, figureFilter: "brightness(.9)" });
+     const st = paintedStage(k, "forest.webp", { floorRow: 620, drop: 90, zoom: 1.1 });   // the painting and its floor line
+     k.layer("mid", () => st.backdrop() + st.put("wizardStand", 500, st.floor))          // the painting, then the cast on it
+      .layer("foreground", () => st.frame("forest-front.webp", { w: 1100, bottom: 440 + 90 * 1.6 }))
+      .particles({ kind: "fireflies", y0: 150, y1: 300 });
+     k.light({ kind: "fire", x: 620, y: st.floor, layer: "mid", ground: st.floor + 4 });  // a glow that flickers
      return k.build();
    }
-   The scene's art function returns k.build() instead of an SVG string; applyScene() handles both. */
+   applyScene() shows the build's html. */
