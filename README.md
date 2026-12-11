@@ -99,6 +99,7 @@ Your party, the current fight and the roll log are saved in your browser, so the
 
 - Unless you sign in, your data stays on your device and is never sent anywhere.
 - **Signed in** (on the website, with an emailed link: no password), your party, the current fight and the roll log are saved to your account, so they follow you to any device. Your scene and dice skin stay with each device. Signing out clears the account's party off that computer.
+- **Signing in never overwrites a party by accident.** Your account's save is loaded first. If it's different from the party on your screen, you're asked which one to keep, and the other is kept as a backup on that device (bring it back from the 👤 menu). If your account can't be reached, nothing is sent to it until a reload gets through.
 - Opening the file directly and opening it through Live Server count as different sites, so each keeps its own save.
 - Clearing your browser's site data resets the table to the sample party.
 

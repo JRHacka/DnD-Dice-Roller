@@ -13,7 +13,8 @@
 const store = (() => {
   const GAME_KEY = "tavern-table-v1";            // the original save's name; changing it would lose everyone's saves
   const SETTINGS_KEY = "tavern-table-settings";
-  const OWNER_KEY = "tavern-table-owner";        // which account the game save on this device belongs to (if any)
+  const OWNER_KEY = "tavern-table-owner";        // no longer used; older versions kept it, so signing out still clears it
+  const BACKUP_KEY = "tavern-table-backup";      // the game that was replaced at sign-in, so a wrong choice can be undone
 
   // VERSION goes up by one whenever the saved shape changes, and migrate() upgrades older saves one step at a time.
   const VERSION = 2;
@@ -73,22 +74,67 @@ const store = (() => {
     if (error) console.warn("Tavern Table: couldn't save to your account.", error.message);
   }
 
-  // Someone just signed in (or came back already signed in). Works out which game to use:
-  // returns the account's game (already saved on this device too), or null to keep this device's game.
-  async function open(account, localGame, settings) {
-    user = account;
-    const { data, error } = await db.from("saves").select("game").eq("user_id", account.id).maybeSingle();
-    if (error) { console.warn("Tavern Table: couldn't load your account's save.", error.message); return null; }
+  // A game's contents as text, for telling whether two saves hold the same thing. Keys are sorted (the database
+  // stores them in its own order), and the save stamp and version are left out. noIds: also leave out ids, to
+  // recognise a fresh example game (its ids are new every time).
+  function fingerprint(value, noIds = false) {
+    if (Array.isArray(value)) return "[" + value.map(v => fingerprint(v, noIds)).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).filter(k => value[k] !== undefined && k !== "savedAt" && k !== "version" && !(noIds && k === "id"))
+        .sort().map(k => JSON.stringify(k) + ":" + fingerprint(value[k], noIds)).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+
+  const keepBackup = (game, from) => write(BACKUP_KEY, { game, from, at: Date.now() });
+
+  // Someone just signed in (or came back already signed in). Nothing is sent to the account until its save has
+  // been read and, if it differs from this device's, the player has chosen which one to keep.
+  //   isSample(game): true for an untouched example game (nothing worth keeping)
+  //   choose(cloud, local): asks the player; resolves to "account" or "device"
+  // Returns the account's game (already saved on this device too), null to keep this device's game, or false when
+  // the account couldn't be reached.
+  async function open(account, localGame, { isSample, choose }) {
+    // Ask a few times: a database that was asleep can fail its first requests while it wakes up
+    let data = null, error = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, 1500 * attempt));
+      ({ data, error } = await db.from("saves").select("game").eq("user_id", account.id).maybeSingle());
+      if (!error) break;
+    }
+    if (error) {
+      // We don't know what the account holds, so nothing is sent to it: `user` stays empty, and this device's game
+      // is only saved here. (Sending it anyway could overwrite a real party with whatever is on this screen.)
+      console.warn("Tavern Table: couldn't load your account's save.", error.message);
+      return false;
+    }
     const cloud = data && data.game;
-    const ours = localStorage.getItem(OWNER_KEY) === account.id;   // this device's game came from this account
-    localStorage.setItem(OWNER_KEY, account.id);
-    if (!cloud || (ours && (localGame.savedAt || 0) > (cloud.savedAt || 0))) {
-      pending = localGame; await flush();   // first sign-in, or changes made here that never got uploaded
+    if (!cloud) {                           // the account has no save yet: this device's game becomes it
+      user = account; pending = localGame; await flush();
       return null;
     }
     if (cloud.version !== VERSION) migrate(cloud, {});
-    write(GAME_KEY, cloud);
-    return cloud;
+    const useAccount = () => { write(GAME_KEY, cloud); user = account; return cloud; };
+    // The same game in both places, or only the example on this device: just use the account's
+    if (fingerprint(cloud) === fingerprint(localGame) || isSample(localGame)) return useAccount();
+    // They differ: the player picks. The one not picked is backed up on this device first.
+    if (await choose(cloud, localGame) === "account") {
+      keepBackup(localGame, "this device");
+      return useAccount();
+    }
+    keepBackup(cloud, "your account");
+    user = account; pending = localGame; await flush();
+    return null;
+  }
+
+  // The game replaced at sign-in ({ game, from, at }), or null
+  const backup = () => { const b = read(BACKUP_KEY); return b && b.game && Array.isArray(b.game.party) ? b : null; };
+  // Brings the backed-up game back in place of `current` (which becomes the backup, so it can be swapped back again)
+  function restoreBackup(current) {
+    const b = backup();
+    if (!b) return null;
+    keepBackup(current, "before you brought the backup back");
+    return b.game;
   }
 
   async function signOut() {
@@ -97,6 +143,7 @@ const store = (() => {
     user = null;
     localStorage.removeItem(OWNER_KEY);
     localStorage.removeItem(GAME_KEY);      // the account's game doesn't stay behind on a shared computer
+    localStorage.removeItem(BACKUP_KEY);    // nor does a backup of it
   }
 
   const account = {
@@ -105,6 +152,9 @@ const store = (() => {
     sendLink: email => db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }),
     open,
     signOut,
+    backup,
+    restoreBackup,
+    fingerprint,
     // fn(user or null) runs on page load and whenever someone signs in or out
     onChange(fn) {
       if (!db) return fn(null);

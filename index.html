@@ -131,9 +131,25 @@
     <div id="signedIn" hidden>
       <p>Signed in as <b id="signedInEmail"></b>.</p>
       <p class="account-note">Your party, the current fight and the roll log are saved to your account. Your scene and dice skin stay with each device.</p>
+      <div id="restoreBox" class="restore-box" hidden>
+        <p class="account-note" id="restoreInfo"></p>
+        <button class="ghost" id="restoreBtn" type="button">Bring it back</button>
+      </div>
       <button class="ghost" id="signOutBtn" type="button">Sign out</button>
     </div>
     <p class="account-msg" id="accountMsg" role="status"></p>
+  </div>
+</dialog>
+
+<!-- At sign-in, when the account and this device hold different parties: pick one (js/account.js) -->
+<dialog class="skins account" id="syncChoice" aria-labelledby="sync-h">
+  <div class="skins-head">
+    <h2 id="sync-h">Which party should we keep?</h2>
+  </div>
+  <div class="account-body sync-body">
+    <p>Your account and this device have different saves. Pick the one to keep. The other is replaced, but a copy stays on this device, and you can bring it back from the 👤 menu.</p>
+    <button type="button" class="sync-pick" id="syncAccount"><b>Your account's party</b><span id="syncAccountInfo"></span></button>
+    <button type="button" class="sync-pick" id="syncDevice"><b>This device's party</b><span id="syncDeviceInfo"></span></button>
   </div>
 </dialog>
 
