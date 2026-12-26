@@ -79,6 +79,10 @@ $("rollBtn").onclick = () => {
   $("result").className = "result rolling";
   $("tag").hidden = true;
   rolling = true; syncRollBtn();
+  if (touchScreen()) {                          // phones: bring the dice into view, with Roll at the top to go again
+    $("action").blur();                         // put the keyboard away
+    if ($("result").getBoundingClientRect().bottom > window.innerHeight - $("jumpbar").offsetHeight) $("rollBtn").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
   document.dispatchEvent(new CustomEvent("die:roll", { detail: { duration: wait, values: r.dice, keep: r.keep } }));
   setTimeout(() => { showRoll(r); rolling = false; syncRollBtn(); }, wait); // ...and shown when the die lands
 };

@@ -11,7 +11,7 @@
   // --- Setup: renderer (draws), scene (holds objects), camera (viewpoint), lights
   const canvas = document.getElementById("dieCanvas");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // phones go up to 3 or 4, which costs battery for no visible gain
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);

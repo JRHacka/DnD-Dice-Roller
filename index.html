@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/tavern.css">
 <link rel="stylesheet" href="css/scenes.css">
 <link rel="stylesheet" href="css/scenekit.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 <!-- THE SCENE behind the whole page: drawn by js/scenes.js -->
@@ -106,6 +107,13 @@
     <ol id="log"></ol>
   </section>
 </main>
+
+<!-- JUMP BAR: phones only (css/mobile.css, js/jumpbar.js) -->
+<nav class="jumpbar" id="jumpbar" aria-label="Jump to a section">
+  <button type="button" data-jump="tray-h">🎲 Dice</button>
+  <button type="button" data-jump="party-h">🛡️ Party</button>
+  <button type="button" data-jump="log-h">📜 Log</button>
+</nav>
 
 <!-- SCENE MENU -->
 <dialog class="skins" id="sceneMenu" aria-labelledby="scene-h">
@@ -215,5 +223,6 @@
   // Start up: draw the tray, the party and the log once
   syncTray(); renderParty(); renderLog();
 </script>
+<script src="js/jumpbar.js"></script>
 </body>
 </html>

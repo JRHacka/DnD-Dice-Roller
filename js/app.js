@@ -49,6 +49,9 @@ function currentId() {
   return o.length ? o[state.combat.turn % o.length].id : null;
 }
 
+// Phones and touch screens (the same test as css/mobile.css)
+const touchScreen = () => window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
+
 let lastTurn = null;                           // whose turn it was the last time the party was drawn
 function renderParty() {
   const cur = currentId();
@@ -104,7 +107,9 @@ $("cards").addEventListener("click", e => {
   else if (act === "heal") p.hp = Math.min(p.maxhp, p.hp + amt);
   else if (act === "use") {
     $("roller").value = p.id; tray.pool = { 20: 1 }; tray.mod = p.init; syncTray();
-    $("action").focus(); return;
+    if (touchScreen()) $("roller").closest(".panel").scrollIntoView();   // show the tray; focusing the field would pop up the keyboard
+    else $("action").focus();
+    return;
   }
   else if (act === "del") {
     state.party = state.party.filter(x => x.id !== p.id);

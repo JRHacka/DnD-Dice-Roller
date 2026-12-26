@@ -143,6 +143,8 @@ css/style.css          Layout and components (tray, party cards, log, skin menu)
 css/tavern.css         The theme: colors and the wooden panels
 css/scenes.css         The full-page scene and the scene menu
 css/scenekit.css       Scene kit: depth layers, lights, particles, overlays
+css/mobile.css         Phones and touch screens: tap sizes, tighter layout
+js/jumpbar.js          The Dice / Party / Log bar on phones
 js/noise.js            Seeded random numbers and tiling noise (for skins and scenes)
 js/config.js           The address and public key of the accounts service (Supabase)
 js/storage.js          Saving and loading: in the browser, and to your account when signed in

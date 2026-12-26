@@ -1,0 +1,80 @@
+/* Tavern Table: phones and touch screens. Loaded last, so these rules win over the other stylesheets.
+   Mouse-and-keyboard desktops match none of these, so their layout stays the same. */
+
+/* ---------- Anything you tap: phones and tablets ---------- */
+@media (max-width: 640px), (pointer: coarse) {
+  /* Tapping + quickly shouldn't count as a double-tap zoom */
+  button, summary, select, input, label { touch-action: manipulation; }
+
+  /* iPhones zoom the page in when you tap a field with text smaller than 16px */
+  .field input, .field select, .customgrid select, .cardctl input, .cardctl select { font-size: 16px; }
+
+  /* Fingers need about 44px */
+  .field input:not([type="checkbox"]), .field select, .cardctl input, .cardctl select,
+  .ghost, .ghost.small, .mini, .scene-btn, .skin-btn, .seg button { min-height: 44px; }
+  .stepper button { width: 44px; height: 44px; }
+  .poolchip { min-height: 40px; padding-left: 14px; padding-right: 10px; }
+  .chip { min-height: 36px; padding: 4px 13px; font-size: .85rem; }
+  .del { min-height: 44px; padding: 0 8px; }
+  .mini { font-size: .92rem; padding: 5px 12px; }
+  .check { min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+  details.add { padding: 0 14px; }
+  details.add summary { padding: 12px 0; }
+  details.add[open] { padding-bottom: 14px; }
+  .addgrid { margin-top: 0; }
+
+  .roll-btn { scroll-margin-top: 10px; }   /* a little air above Roll when the page scrolls to it (js/tray.js) */
+}
+
+/* ---------- Phone layout ---------- */
+@media (max-width: 640px) {
+  /* Title and buttons on one row, to keep the art clear */
+  header { padding: 14px 12px 8px; align-items: center; gap: 8px; }
+  header h1 { font-size: 1.25rem; letter-spacing: .02em; white-space: nowrap; }
+  .headright { gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .scene-btn { padding: 5px 10px; white-space: nowrap; }
+  #accountBtn { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }   /* long account names */
+
+  /* Slimmer edges, more room for the content */
+  main { padding: 12px 10px 24px; gap: 14px; }
+  .panel { padding: 14px; }
+
+  .controls .field:last-child { flex: 1; }     /* the d20 mode buttons fill the rest of the row */
+  .seg button { flex: 1; padding: 9px 6px; }
+  #dieCanvas { height: 240px; }                /* Roll, the dice and the total all fit on one screen */
+  .result { padding: 14px; }
+
+  /* Party cards: amount, Damage, Heal and Roll as share one full row */
+  .card { padding: 12px; }
+  .cardctl .mini { flex: 1 1 auto; }
+}
+
+/* ---------- Phones on their side ---------- */
+@media (max-height: 500px) and (pointer: coarse), (max-height: 500px) and (max-width: 950px) {
+  #dieCanvas { height: max(130px, 38vh); }
+  .result { padding: 10px; min-height: 0; }
+  .result .total { font-size: 3rem; }
+}
+
+/* ---------- Menus on small screens ---------- */
+@media (max-width: 640px), (max-height: 500px) {
+  /* dvh = the height you can really see, without the browser's address bar */
+  dialog.skins { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  /* The whole menu scrolls as one, so "Make your own" doesn't squeeze the skins into a sliver */
+  .skins-head { position: sticky; top: 0; z-index: 2; background: var(--slate); padding: 10px 14px; }
+  .skins-body { overflow: visible; flex: none; padding: 4px 14px 12px; }
+  .custom { padding: 4px 14px 16px; }
+}
+
+/* ---------- The jump bar: Dice / Party / Log (js/jumpbar.js) ---------- */
+.jumpbar { display: none; }
+/* Shown when the panels are stacked (same 860px as style.css). Not on phones held sideways: there's no height to spare. */
+@media (max-width: 860px) and (min-height: 501px) {
+  .jumpbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: #1d140d; border-top: 2px solid #5a4028; box-shadow: 0 -8px 24px -8px #000; }
+  .jumpbar button { flex: 1; min-height: 54px; background: none; border: 0; border-top: 3px solid transparent; color: var(--dim); font-weight: 700; font-size: .95rem; }
+  .jumpbar button[aria-current] { color: var(--brass); border-top-color: var(--brass); }
+  .jumpbar button:focus-visible { outline-offset: -4px; }
+  main { padding-bottom: 80px; }                 /* so the bar never covers the end of the log */
+  .panel { scroll-margin-top: 10px; }
+}
